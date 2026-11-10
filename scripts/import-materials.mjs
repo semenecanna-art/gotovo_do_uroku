@@ -311,6 +311,7 @@ async function saveCover(material, sourceUrl) {
 }
 
 async function main() {
+  const newOnly = process.argv.includes("--new-only");
   await fs.mkdir(path.dirname(OUTPUT_FILE), { recursive: true });
   await fs.mkdir(MATERIALS_DIR, { recursive: true });
   await fs.mkdir(SOURCE_DIR, { recursive: true });
@@ -345,8 +346,10 @@ async function main() {
     for (const item of items) unique.set(item.id, item);
   }
   const existingById = new Map(existingMaterials.map(item => [item.id, item]));
-  const cards = Array.from(unique.values()).map(item => ({ ...item, slug: existingById.get(item.id)?.slug || item.slug }));
-  console.log(`Знайдено унікальних матеріалів: ${cards.length}`);
+  const cards = Array.from(unique.values())
+    .filter(item => !newOnly || !existingById.has(item.id))
+    .map(item => ({ ...item, slug: existingById.get(item.id)?.slug || item.slug }));
+  console.log(`Знайдено унікальних матеріалів: ${unique.size}; до імпорту: ${cards.length}`);
 
   const failedUrls = [];
   const withDetails = await inBatches(cards, 6, async (card, index) => {
@@ -471,7 +474,11 @@ async function main() {
     return material;
   });
 
-  const ranked = [...materials].sort(
+  if (failedUrls.length) {
+    throw new Error(`Імпорт не збережено: ${JSON.stringify(failedUrls)}`);
+  }
+
+  const ranked = (newOnly ? [] : [...materials]).sort(
     (a, b) => b.views + b.downloads * 3 - (a.views + a.downloads * 3),
   );
   new Set(ranked.slice(0, 12).map((item) => item.id)).forEach((id) => {
@@ -483,7 +490,8 @@ async function main() {
     if (material) material.isFeatured = true;
   });
 
-  const preserved = existingMaterials.filter(item => !unique.has(item.id));
+  const importedIds = new Set(materials.map(item => item.id));
+  const preserved = existingMaterials.filter(item => !importedIds.has(item.id));
   const catalogMaterials = [...materials, ...preserved].sort(
     (left, right) =>
       (Date.parse(right.createdAt) || 0) - (Date.parse(left.createdAt) || 0),
@@ -494,7 +502,9 @@ async function main() {
   );
   const report = {
     checkedPages: pageResults.length,
-    foundMaterials: cards.length,
+    foundMaterials: unique.size,
+    importedThisRun: cards.length,
+    mode: newOnly ? "new-only" : "full",
     createdCards: catalogMaterials.length,
     preservedTelegramOnly: telegramOnlyMaterials.length,
     localPreviews: materials.filter((item) => item.previewStatus === "local")
