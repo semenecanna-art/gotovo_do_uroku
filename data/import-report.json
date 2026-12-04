@@ -1,20 +1,20 @@
 {
   "checkedPages": 23,
-  "foundMaterials": 1114,
-  "importedThisRun": 16,
+  "foundMaterials": 1117,
+  "importedThisRun": 3,
   "mode": "new-only",
-  "createdCards": 1202,
-  "preservedTelegramOnly": 87,
-  "localPreviews": 16,
+  "createdCards": 1205,
+  "preservedTelegramOnly": 89,
+  "localPreviews": 3,
   "remotePreviews": 0,
   "fallbackPreviews": 0,
-  "detailsWithGallery": 16,
-  "needsReview": 9,
+  "detailsWithGallery": 3,
+  "needsReview": 0,
   "failedUrls": [],
-  "generatedAt": "2026-12-03T13:08:22.077Z",
+  "generatedAt": "2026-12-04T13:00:45.641Z",
+  "addedTelegramThisRun": 0,
+  "matchedTelegramThisRun": 3,
   "excludedDuplicateIds": [
     "1290591"
-  ],
-  "addedTelegramThisRun": 2,
-  "matchedTelegramThisRun": 16
+  ]
 }
