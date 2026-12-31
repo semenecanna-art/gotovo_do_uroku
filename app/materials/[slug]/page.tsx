@@ -84,6 +84,7 @@ export default async function MaterialPage({
   const { slug } = await params;
   const material = getMaterialBySlug(slug);
   if (!material) notFound();
+  const snowman = material.telegramUrl === "https://t.me/gotovo_do_uroku/5080";
 
   const related = getRelatedMaterials(material);
   const jsonLd = {
@@ -200,7 +201,13 @@ export default async function MaterialPage({
                   rel="noopener noreferrer"
                 >
                   <Send size={19} aria-hidden="true" />
-                  Відкрити матеріал у Telegram
+                  {snowman ? "Інструкція у Telegram" : "Відкрити матеріал у Telegram"}
+                </a>
+              )}
+              {snowman && (
+                <a className="button button-telegram" href="https://t.me/gotovo_do_uroku/5082" target="_blank" rel="noopener noreferrer">
+                  <Send size={19} aria-hidden="true" />
+                  Кольорові та чорно-білі шаблони у Telegram
                 </a>
               )}
               <ShareButton title={material.title} />
@@ -208,7 +215,7 @@ export default async function MaterialPage({
             <p className="external-note">
               {material.vseosvitaUrl &&
                 "Оплата й завантаження на Всеосвіті відбуваються за правилами платформи. "}
-              {material.telegramUrl &&
+              {snowman ? "У першому дописі — зразок і порядок роботи, у другому — два PDF із шаблонами." : material.telegramUrl &&
                 "Telegram-кнопка відкриває прямий допис із файлом матеріалу."}
             </p>
           </div>
