@@ -1,27 +1,101 @@
-import Script from "next/script";
+"use client";
+
+import { useEffect, useState } from "react";
+import { GA_ID } from "@/lib/analytics";
+
+const CONSENT_KEY = "gotovo-do-uroku-analytics-consent";
+
+declare global {
+  interface Window {
+    dataLayer?: unknown[];
+    gtag?: (...args: unknown[]) => void;
+  }
+}
+
+type Consent = "accepted" | "rejected" | null;
 
 export function Analytics() {
-  const gaId = process.env.NEXT_PUBLIC_GA_ID;
-  const metaPixelId = process.env.NEXT_PUBLIC_META_PIXEL_ID;
+  const [consent, setConsent] = useState<Consent>(null);
+  const [showChoice, setShowChoice] = useState(false);
+
+  useEffect(() => {
+    if (!GA_ID || !/^G-[A-Z0-9]+$/.test(GA_ID)) return;
+    const saved = window.localStorage.getItem(CONSENT_KEY);
+    if (saved === "accepted" || saved === "rejected") setConsent(saved);
+    else setShowChoice(true);
+    const openSettings = () => setShowChoice(true);
+    window.addEventListener("analytics-consent-open", openSettings);
+    return () => window.removeEventListener("analytics-consent-open", openSettings);
+  }, []);
+
+  useEffect(() => {
+    if (consent !== "accepted" || !GA_ID) return;
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = window.gtag || function (...args: unknown[]) {
+      window.dataLayer?.push(args);
+    };
+    // No tag loads before an affirmative choice; advertising remains disabled.
+    window.gtag("consent", "default", {
+      analytics_storage: "granted",
+      ad_storage: "denied",
+      ad_user_data: "denied",
+      ad_personalization: "denied",
+    });
+    window.gtag("set", "allow_google_signals", false);
+    window.gtag("js", new Date());
+    window.gtag("config", GA_ID);
+
+    const script = document.createElement("script");
+    script.async = true;
+    script.src = `https://www.googletagmanager.com/gtag/js?id=${GA_ID}`;
+    document.head.appendChild(script);
+
+    const trackMaterialClick = (event: MouseEvent) => {
+      if (!(event.target instanceof Element)) return;
+      const link = event.target.closest<HTMLAnchorElement>("a[data-analytics-vseosvita]");
+      if (!link || !window.gtag) return;
+      window.gtag("event", "vseosvita_material_click", {
+        material_id: link.dataset.materialId,
+        material_slug: link.dataset.materialSlug,
+        material_url: link.href,
+        link_location: link.dataset.linkLocation,
+      });
+    };
+    document.addEventListener("click", trackMaterialClick);
+    return () => {
+      document.removeEventListener("click", trackMaterialClick);
+      script.remove();
+      window.gtag?.("consent", "update", { analytics_storage: "denied" });
+    };
+  }, [consent]);
+
+  if (!GA_ID || !/^G-[A-Z0-9]+$/.test(GA_ID) || !showChoice) return null;
+
+  const choose = (value: Exclude<Consent, null>) => {
+    window.localStorage.setItem(CONSENT_KEY, value);
+    if (consent === "accepted" && value === "rejected") {
+      window.location.reload();
+      return;
+    }
+    setConsent(value);
+    setShowChoice(false);
+  };
 
   return (
-    <>
-      {gaId && (
-        <>
-          <Script
-            src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}
-            strategy="afterInteractive"
-          />
-          <Script id="google-analytics" strategy="afterInteractive">
-            {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${gaId}');`}
-          </Script>
-        </>
-      )}
-      {metaPixelId && (
-        <Script id="meta-pixel" strategy="afterInteractive">
-          {`!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','${metaPixelId}');fbq('track','PageView');`}
-        </Script>
-      )}
-    </>
+    <aside className="analytics-consent" aria-label="Налаштування аналітики">
+      <p>
+        Допоможи нам зрозуміти, які матеріали корисні: дозволь статистику
+        відвідувань і переходів на Всеосвіту. Докладніше — у{" "}
+        <a href="/privacy/">політиці конфіденційності</a>.
+      </p>
+      <div className="analytics-consent-actions">
+        <button type="button" onClick={() => choose("rejected")}>
+          Відхилити
+        </button>
+        <button type="button" onClick={() => choose("accepted")}>
+          Дозволити аналітику
+        </button>
+      </div>
+    </aside>
   );
 }

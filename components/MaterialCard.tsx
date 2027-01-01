@@ -66,6 +66,10 @@ export function MaterialCard({ material }: { material: MaterialSummary }) {
               <a
                 className="text-action"
                 href={material.vseosvitaUrl}
+                data-analytics-vseosvita
+                data-material-id={material.id}
+                data-material-slug={material.slug}
+                data-link-location="card"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`${material.isFree ? "Відкрити" : "Купити"} «${material.title}» на Всеосвіті`}

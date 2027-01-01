@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { AnalyticsConsentSettings } from "@/components/AnalyticsConsentSettings";
 
 export const metadata: Metadata = {
   title: "Політика конфіденційності",
@@ -36,16 +37,26 @@ export default function PrivacyPage() {
         </p>
         <h2>Аналітика</h2>
         <p>
-          Код аналітики не активується без окремого ідентифікатора в
-          налаштуваннях середовища. Якщо аналітику буде підключено, цю політику
-          потрібно доповнити актуальними відомостями.
+          За твоєю згодою сайт передає Google Analytics 4 відомості про
+          відвідані сторінки, джерело переходу та натискання посилань на
+          конкретні матеріали Всеосвіти. Для останніх передаються ідентифікатор
+          і адреса матеріалу та місце натискання. Google Analytics може
+          використовувати cookie й технічні дані браузера; ім’я та email з
+          контактної форми в аналітичні події не передаються. Аналітика не завантажується,
+          доки ти не натиснеш «Дозволити аналітику»; рекламні функції не
+          вмикаються. Вибір зберігається в цьому браузері, його можна змінити
+          будь-коли. Про обробку даних Google читай у{" "}
+          <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">
+            політиці конфіденційності Google
+          </a>.
         </p>
+        <AnalyticsConsentSettings />
         <h2>Зв’язок</h2>
         <p>
           Із питаннями щодо даних можна звернутися через{" "}
           <a href="/contacts/">сторінку контактів</a>.
         </p>
-        <p className="legal-updated">Оновлено: 29 липня 2026 року.</p>
+        <p className="legal-updated">Оновлено: 1 січня 2027 року.</p>
       </article>
     </div>
   );

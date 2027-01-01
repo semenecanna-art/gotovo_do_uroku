@@ -663,6 +663,61 @@ h3 {
   }
 }
 
+.analytics-consent {
+  position: fixed;
+  z-index: 1000;
+  right: 16px;
+  bottom: 16px;
+  left: 16px;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 18px 20px;
+  border: 1px solid #ead7e4;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 8px 32px #44233b33;
+  color: #20223b;
+}
+
+.analytics-consent p {
+  margin: 0 0 12px;
+  line-height: 1.5;
+}
+
+.analytics-consent a {
+  color: #9d1773;
+  text-decoration: underline;
+}
+
+.analytics-consent-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+.analytics-consent-actions button,
+.analytics-settings-button {
+  padding: 9px 14px;
+  border: 1px solid #ad288c;
+  border-radius: 10px;
+  background: #fff;
+  color: #842064;
+  cursor: pointer;
+  font: inherit;
+}
+
+.analytics-consent-actions button:last-child {
+  background: #ad288c;
+  color: #fff;
+}
+
+.analytics-consent-actions button:focus-visible,
+.analytics-settings-button:focus-visible {
+  outline: 3px solid #5935c5;
+  outline-offset: 2px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hero-materials a {
     animation: none;

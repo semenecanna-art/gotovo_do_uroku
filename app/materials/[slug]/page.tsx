@@ -186,6 +186,10 @@ export default async function MaterialPage({
                 <a
                   className="button button-buy"
                   href={material.vseosvitaUrl}
+                  data-analytics-vseosvita
+                  data-material-id={material.id}
+                  data-material-slug={material.slug}
+                  data-link-location="detail"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
@@ -249,6 +253,10 @@ export default async function MaterialPage({
                 <a
                   className="text-action"
                   href={material.vseosvitaUrl}
+                  data-analytics-vseosvita
+                  data-material-id={material.id}
+                  data-material-slug={material.slug}
+                  data-link-location="description"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
