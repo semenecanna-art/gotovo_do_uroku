@@ -37,7 +37,7 @@ try {
   await link.click();
   const events = await accepted.page.evaluate(() =>
     window.dataLayer?.filter(
-      (entry) => Array.isArray(entry) && entry[0] === "event" && entry[1] === "vseosvita_material_click",
+      (entry) => entry?.[0] === "event" && entry?.[1] === "vseosvita_material_click",
     ),
   );
   assert.equal(events?.length, 1, "One click must generate one material event");

@@ -31,8 +31,9 @@ export function Analytics() {
   useEffect(() => {
     if (consent !== "accepted" || !GA_ID) return;
     window.dataLayer = window.dataLayer || [];
-    window.gtag = window.gtag || function (...args: unknown[]) {
-      window.dataLayer?.push(args);
+    window.gtag = window.gtag || function (..._args: unknown[]) {
+      // gtag.js expects the native arguments object, not a rest-parameter array.
+      window.dataLayer?.push(arguments);
     };
     // No tag loads before an affirmative choice; advertising remains disabled.
     window.gtag("consent", "default", {
