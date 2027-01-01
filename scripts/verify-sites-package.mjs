@@ -42,10 +42,7 @@ if (duplicatePayloads !== 0) {
 
 for (const entry of materialEntries) {
   const directory = path.join(materialsDir, entry.name);
-  await Promise.all([
-    access(path.join(directory, "index.html")),
-    access(path.join(directory, "index.txt")),
-  ]);
+  await access(path.join(directory, "index.html"));
 }
 
 const assets = {
@@ -65,14 +62,14 @@ const assets = {
 
 const sample = materialEntries[0].name;
 const routed = await worker.fetch(
-  new Request(`https://example.test/materials/${sample}/__next._full.txt`),
+  new Request(`https://example.test/materials/${sample}/index.html`),
   { ASSETS: assets },
 );
-const expected = await readFile(path.join(materialsDir, sample, "index.txt"));
+const expected = await readFile(path.join(materialsDir, sample, "index.html"));
 const received = Buffer.from(await routed.arrayBuffer());
 
 if (routed.status !== 200 || !received.equals(expected)) {
-  throw new Error("The removed Next.js payload is not restored by the worker route.");
+  throw new Error("A material page is not served from its complete HTML export.");
 }
 
 const notFound = await worker.fetch(
@@ -84,5 +81,5 @@ if (notFound.status !== 200 || !(await notFound.text()).includes("404")) {
 }
 
 console.log(
-  `Sites package verified: ${materialEntries.length} materials, ${(bytes / 1024 / 1024).toFixed(2)} MB, payload and 404 routing work.`,
+  `Sites package verified: ${materialEntries.length} materials, ${(bytes / 1024 / 1024).toFixed(2)} MB, HTML and 404 routing work.`,
 );

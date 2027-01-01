@@ -51,11 +51,9 @@ async function removeMaterialRoutePayloads(directory) {
     const entryPath = path.join(directory, entry.name);
     if (entry.isDirectory()) {
       removed += await removeMaterialRoutePayloads(entryPath);
-    } else if (
-      entry.isFile() &&
-      entry.name.endsWith(".txt") &&
-      entry.name !== "index.txt"
-    ) {
+    } else if (entry.isFile() && entry.name.endsWith(".txt")) {
+      // Material links are ordinary anchors, so each page loads its complete
+      // index.html. Next's parallel RSC text copy is not used for navigation.
       await rm(entryPath);
       removed += 1;
     }
